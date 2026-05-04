@@ -11,7 +11,7 @@ import { Game } from '@/features/game'
 import { Session } from '@/features/session'
 import { InjectKnex, type Knex } from '@/providers/knex'
 
-import { Bitrate, BlackedOutException, Stream, StreamEntity, StreamException } from './types'
+import { Bitrate, BlackedOutException, Stream, StreamBitrate, StreamEntity, StreamException } from './types'
 
 @Injectable()
 export class StreamService {
@@ -86,8 +86,8 @@ export class StreamService {
       // client; hls.js / native HLS will negotiate.
       const url: string = playback.playback.url
 
-      // Use a sentinel bitrate value to indicate "audio, master playlist as-is"
-      const audioBitrate: Bitrate = 0 as unknown as Bitrate
+      // Use a sentinel bitrate value (0) to indicate "audio, master playlist as-is"
+      const audioBitrate: StreamBitrate = 0
 
       const stream: StreamEntity = await this.insertStream({
         bitrate: audioBitrate,

@@ -1,7 +1,7 @@
-import type { Bitrate } from './stream.interface'
+import type { StreamBitrate } from './stream.interface'
 
 export interface StreamEntity {
-  bitrate: Bitrate
+  bitrate: StreamBitrate
   created_at: Date
   expires_at: Date
   id: number
