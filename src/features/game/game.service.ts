@@ -143,7 +143,15 @@ export class GameService {
           // opponent's for away. Fallback to any English feed if no team
           // match (e.g. national or syndicated).
           const englishFeeds = (audioFeeds ?? []).filter((f: AudioFeed) => f.language === 'en')
-          const teamFeeds = englishFeeds.filter((f: AudioFeed) => f.mediaFeedSubType === teamId)
+          const teamFeeds = englishFeeds.filter(
+            (f: AudioFeed) => f.mediaFeedSubType === teamId || f.mediaFeedSubType === team,
+          )
+          if (teamFeeds.length === 0 && englishFeeds.length > 0) {
+            this.logger.debug(
+              { audioFeeds, englishFeeds, team, teamId },
+              `No team-matched audio feed for ${team}; falling back to first English feed. Inspect mediaFeedSubType values to refine filter.`,
+            )
+          }
           const targetFeeds = teamFeeds.length > 0 ? teamFeeds : englishFeeds.slice(0, 1)
 
           const homeTeamId: TeamId = gameData.home.teamId.toString() as TeamId
