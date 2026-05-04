@@ -5,7 +5,7 @@ export interface Game {
   blackedOut: boolean
   description: string
   freeGame: boolean
-  mediaFeedType: 'AWAY' | 'HOME'
+  mediaFeedType: string  // widened from 'AWAY' | 'HOME' to accommodate audio feed types
   mediaId: string
   mediaState: 'MEDIA_ARCHIVE' | 'MEDIA_OFF' | 'MEDIA_ON'
   opponent: Team
