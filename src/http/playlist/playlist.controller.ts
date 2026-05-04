@@ -72,4 +72,39 @@ export class PlaylistController {
       throw new HttpException(`Failed to get ${team.toString()} playlist`, 500, { cause })
     }
   }
+
+  @Get('audio/:team.m3u8')
+  public async getTeamAudioPlaylist(
+    @Param('team', UppercasePipe) team: Team,
+    @Res() res: Response,
+  ): Promise<void> {
+    try {
+      const stream = await this.playlist.getAudioStreamForTeam(team)
+
+      res.setHeader('Content-Type', 'application/x-mpegURL')
+      res.setHeader('Cache-Control', 'no-cache')
+      res.setHeader('Access-Control-Allow-Origin', '*')
+      res.render('audio', { stream })
+      return
+    } catch (cause) {
+      if (cause instanceof NoLiveGameException) {
+        res.setHeader('Content-Type', 'application/x-mpegURL')
+        res.setHeader('Cache-Control', 'no-cache')
+        res.setHeader('Access-Control-Allow-Origin', '*')
+        res.render('offair')
+        return
+      }
+      if (cause instanceof BlackedOutException) {
+        res.setHeader('Content-Type', 'application/x-mpegURL')
+        res.setHeader('Cache-Control', 'no-cache')
+        res.setHeader('Access-Control-Allow-Origin', '*')
+        res.render('blackout')
+        return
+      }
+      if (cause instanceof TeamNotFoundException) {
+        throw new NotFoundException(`Team not found`)
+      }
+      throw new HttpException(`Failed to get ${team.toString()} audio playlist`, 500, { cause })
+    }
+  }
 }
