@@ -46,4 +46,19 @@ export class PlaylistService {
 
     return stream.url
   }
+
+  public async getAudioStreamForTeam(team: Team): Promise<string> {
+    const game: Game = await this.game.getLiveAudioGame(team)
+    const cachedStream: null | Stream = await this.stream.getCachedStream(game)
+
+    if (cachedStream) {
+      return cachedStream.url
+    }
+
+    const token: Token = (await this.auth.getToken()) ?? (await this.auth.createToken())
+    const session: Session = (await this.session.getSession(token)) ?? (await this.session.createSession(token))
+    const stream: Stream = await this.stream.createAudioStream(game, session, token)
+
+    return stream.url
+  }
 }
