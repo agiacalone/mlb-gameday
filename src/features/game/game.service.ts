@@ -114,7 +114,7 @@ export class GameService {
     }
   }
 
-  public async getGamesInRangeByAudioFeed(
+  private async getGamesInRangeByAudioFeed(
     team: Team,
     startDate: Date,
     endDate: Date,
