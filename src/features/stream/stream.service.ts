@@ -70,6 +70,52 @@ export class StreamService {
     }
   }
 
+  public async createAudioStream(game: Game, session: Session, token: Token): Promise<Stream> {
+    try {
+      const playback: Playback = await this.mediaGateway.initPlaybackSession({
+        accessToken: token.id,
+        deviceId: session.deviceId,
+        mediaId: game.mediaId,
+        sessionId: session.id,
+      })
+
+      this.logger.debug({ ...playback.playback }, `Initialized MLB audio playback session`)
+
+      // Audio masters are typically single-rendition or have only audio bitrates
+      // (e.g., 64K AAC). Skip bitrate filtering and hand the master URL to the
+      // client; hls.js / native HLS will negotiate.
+      const url: string = playback.playback.url
+
+      // Use a sentinel bitrate value to indicate "audio, master playlist as-is"
+      const audioBitrate: Bitrate = 0 as unknown as Bitrate
+
+      const stream: StreamEntity = await this.insertStream({
+        bitrate: audioBitrate,
+        expires_at: new Date(playback.playback.expiration),
+        media_id: game.mediaId,
+        title: game.title,
+        url,
+      })
+
+      this.logger.log({ game, stream }, `Got audio stream for ${game.title}`)
+
+      return {
+        bitrate: stream.bitrate,
+        expiresAt: stream.expires_at,
+        id: stream.id,
+        mediaId: stream.media_id,
+        title: stream.title,
+        url: stream.url,
+      }
+    } catch (cause) {
+      if (cause instanceof ApplicationException && cause.getFullMessage().includes('blacked out')) {
+        this.logger.warn({ game }, `${game.title} audio is blacked out`)
+        throw new BlackedOutException('Audio feed is blacked out', { ...game })
+      }
+      throw new StreamException('Failed to generate audio stream', { cause })
+    }
+  }
+
   public async deleteExpiredStreams(): Promise<number> {
     try {
       return await this.knex<StreamEntity>('stream').where('expires_at', '<', new Date().valueOf()).del()
